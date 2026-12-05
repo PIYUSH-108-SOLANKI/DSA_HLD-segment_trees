@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ee">
+  <title>Tree Path Frequency Query Engine · Route Atlas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:,">
+  <script src="{{ url_for('static', filename='diagrams.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <section class="screen walkthrough" id="walkthrough" aria-labelledby="page-title">
+      <header class="masthead">
+        <p class="case-study">Case Study No. 55</p>
+        <a class="quiet-link" href="#use-cases">View use cases <span aria-hidden="true">↓</span></a>
+      </header>
+
+      <div class="intro">
+        <h1 id="page-title">Tree Path Frequency Query Engine</h1>
+        <p>A tree stores categorical labels at nodes. It must answer queries about label frequencies on a path between two nodes.</p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div class="phase-controls" role="group" aria-label="Algorithm phases">
+            <button type="button" data-phase="tree" aria-pressed="true">Tree</button>
+            <button type="button" data-phase="hld" aria-pressed="false" disabled>HLD</button>
+            <button type="button" data-phase="segment" aria-pressed="false" disabled>Segment tree</button>
+          </div>
+          <div class="walkthrough-actions">
+            <span id="step-number" class="technical">Step 1</span>
+            <button id="play-toggle" class="icon-button play-toggle" type="button" disabled>Pause</button>
+          </div>
+        </div>
+
+        <div class="visual-grid">
+          <figure class="tree-panel">
+            <figcaption class="panel-heading">
+              <h2>Original tree</h2>
+              <div class="node-legend" aria-label="Node letters are IDs, small letters are labels">Node ID · label</div>
+            </figcaption>
+            <div id="tree-graphic" class="tree-graphic"></div>
+            <div class="tree-key">
+              <span><i class="key-dot selected"></i> Current</span>
+              <span><i class="key-dot saved"></i> Saved</span>
+              <span><i class="key-line"></i> Light edge</span>
+            </div>
+          </figure>
+
+          <section class="array-panel" aria-label="Array and range operations">
+            <div class="panel-heading">
+              <h2>HLD array</h2>
+              <span class="technical target">Target label X</span>
+            </div>
+            <ol class="array-track" id="array-track" aria-label="HLD positions"></ol>
+
+            <div id="range-view" class="range-view">
+              <div class="range-line">
+                <span id="range-caption">Selected nodes</span>
+                <div id="range-list" class="range-list" aria-label="Current ranges"></div>
+              </div>
+              <p id="range-detail"></p>
+            </div>
+
+            <div id="build-rule" class="build-rule" hidden>
+              <span class="technical">Subtree calculation</span>
+              <p id="build-equation"></p>
+            </div>
+
+            <figure id="segment-view" class="segment-view" hidden>
+              <figcaption class="panel-heading">
+                <h3>Segment tree</h3>
+                <span class="technical" id="segment-label">Stored X counts</span>
+              </figcaption>
+              <div id="segment-graphic"></div>
+            </figure>
+          </section>
+        </div>
+
+        <div class="step-caption" id="step-caption" aria-live="off" aria-atomic="true">
+          <span id="step-phase" class="technical">Choose endpoints</span>
+          <h2 id="step-title">Count X from A to H</h2>
+          <p id="step-detail">A and H are the endpoints of the tree path.</p>
+        </div>
+
+        <div class="workbench-foot">
+          <button id="previous-step" class="secondary-button" type="button" disabled><span aria-hidden="true">←</span> Previous</button>
+          <input id="step-slider" type="range" min="0" max="0" value="0" aria-label="Walkthrough step" disabled>
+          <button id="next-step" class="primary-button" type="button" disabled>Next step <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="walkthrough-error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section class="screen use-cases" id="use-cases" aria-labelledby="use-case-title">
+      <div class="case-background" id="case-background">
+        <canvas id="case-map" role="img" aria-label="Street map for the petrol-pump example"></canvas>
+        <div class="map-markers" id="map-markers" aria-label="Locations on the map"></div>
+      </div>
+      <header class="case-head">
+        <p class="case-study">Use cases</p>
+        <a class="quiet-link" href="#walkthrough">Back to walkthrough <span aria-hidden="true">↑</span></a>
+      </header>
+
+      <div class="case-card" aria-live="polite" aria-atomic="true">
+        <p class="case-location technical" id="case-location">Mysuru Road · Bengaluru</p>
+        <h2 id="use-case-title">Petrol pumps along a route</h2>
+        <p class="case-query" id="case-query"></p>
+        <div class="case-count"><strong id="case-count">—</strong><span id="case-count-label">petrol pumps on the path</span></div>
+        <ul class="case-nodes" id="case-nodes"></ul>
+        <p class="case-note" id="case-note"></p>
+        <p id="case-error" class="error" role="alert" hidden></p>
+      </div>
+
+      <div class="map-controls" id="map-controls" role="group" aria-label="Map zoom">
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-reset" aria-label="Fit route to map">⤢</button>
+      </div>
+
+      <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Use cases">
+        <button id="previous-case" type="button" aria-label="Previous use case">←</button>
+        <span id="case-position" class="technical">1 / 2</span>
+        <button id="next-case" type="button" aria-label="Next use case">→</button>
+      </div>
+      <div id="case-credit" class="case-credit"></div>
+    </section>
+  </main>
+</body>
+</html>
